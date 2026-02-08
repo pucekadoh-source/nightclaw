@@ -1,0 +1,308 @@
+/* ================= BASE ================= */
+body {
+  margin: 0;
+  font-family: 'Courier New', monospace;
+  background: #050510;
+  color: #cfd8ff;
+}
+
+.container { padding: 30px; margin-left: 240px; }
+
+/* Animated grid background */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  background-image:
+    linear-gradient(rgba(143,123,255,0.08) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(143,123,255,0.08) 1px, transparent 1px);
+  background-size: 40px 40px;
+  animation: gridMove 20s linear infinite;
+  z-index: -2;
+}
+
+@keyframes gridMove {
+  from { transform: translateY(0); }
+  to { transform: translateY(40px); }
+}
+
+/* Light sweep */
+body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  background: linear-gradient(120deg, transparent, rgba(255,255,255,0.03), transparent);
+  animation: sweep 8s linear infinite;
+  pointer-events: none;
+  z-index: -1;
+}
+
+@keyframes sweep {
+  from { transform: translateX(-100%); }
+  to { transform: translateX(100%); }
+}
+
+/* ================= HEADER ================= */
+header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 30px;
+}
+
+h1 {
+  color: #8f7bff;
+  letter-spacing: 3px;
+  text-shadow: 0 0 10px #8f7bff;
+  animation: glow 2s infinite alternate;
+}
+
+.status {
+  padding: 8px 15px;
+  border: 1px solid #8f7bff;
+  border-radius: 20px;
+  color: #8f7bff;
+}
+
+@keyframes glow {
+  from { text-shadow: 0 0 5px #8f7bff; }
+  to { text-shadow: 0 0 20px #8f7bff, 0 0 40px #5ef2ff; }
+}
+
+/* ================= SIDEBAR ================= */
+.sidebar {
+  position: fixed;
+  left: 0;
+  top: 0;
+  width: 220px;
+  height: 100vh;
+  background: rgba(0,0,0,0.85);
+  border-right: 1px solid rgba(143,123,255,0.3);
+  padding: 20px;
+  box-shadow: 0 0 20px rgba(143,123,255,0.1);
+  z-index: 10;
+}
+
+.sidebar h3 {
+  color: #8f7bff;
+  margin-top: 20px;
+  font-size: 14px;
+  letter-spacing: 2px;
+}
+
+.modules { list-style: none; padding: 0; font-size: 13px; }
+.modules li { margin: 10px 0; display: flex; align-items: center; gap: 8px; }
+
+.dot { width: 8px; height: 8px; border-radius: 50%; }
+.online { background: #00ff88; box-shadow: 0 0 6px #00ff88; }
+.warning { background: orange; box-shadow: 0 0 6px orange; }
+.offline { background: red; box-shadow: 0 0 6px red; }
+
+.cmd-btn {
+  width: 100%;
+  margin-top: 10px;
+  padding: 8px;
+  background: transparent;
+  border: 1px solid #8f7bff;
+  color: #8f7bff;
+  cursor: pointer;
+  transition: 0.3s;
+}
+.cmd-btn:hover { background: #8f7bff; color: black; }
+.cmd-btn:focus { outline: 2px solid #00e0ff; box-shadow: 0 0 10px #00e0ff; }
+.cmd-btn:active { transform: scale(0.95); }
+
+.ai-log { font-size: 11px; opacity: 0.6; margin-top: 10px; }
+
+/* ================= GRID ================= */
+.grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 20px;
+}
+
+/* ================= CARDS ================= */
+.card {
+  background: linear-gradient(145deg, #0d0f1c, #080a14);
+  padding: 20px;
+  border-radius: 12px;
+  border: 1px solid rgba(143, 123, 255, 0.2);
+  box-shadow: inset 0 0 30px rgba(0,0,0,0.6), 0 0 25px rgba(255,0,0,0.08);
+  position: relative;
+  overflow: visible; /* ⬅ penting biar radar gak kepotong */
+}
+
+.card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image: linear-gradient(rgba(255,255,255,0.02) 1px, transparent 1px);
+  background-size: 100% 6px;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.card.wide { grid-column: span 2; }
+.card h2 { color: #8f7bff; }
+
+/* ================= FEED ================= */
+.feed {
+  height: 140px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 12px;
+  font-family: monospace;
+}
+
+.feed li {
+  opacity: 0;
+  transform: translateY(-6px);
+  animation: feedEnter 0.4s ease forwards;
+}
+
+.feed .scan { color: #5ef2ff; }
+.feed .lock { color: #ff4d6d; }
+.feed .trace { color: #ffd166; }
+.feed .system { color: #9effa1; }
+
+@keyframes feedEnter {
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* ================= THREAT ================= */
+.alert {
+  color: red;
+  font-weight: bold;
+  animation: threatPulse 1.5s infinite alternate;
+}
+
+@keyframes threatPulse {
+  from { text-shadow: 0 0 5px red; }
+  to { text-shadow: 0 0 20px red; }
+}
+
+.threat-meter {
+  height: 8px;
+  background: rgba(255,255,255,0.1);
+  border-radius: 5px;
+  margin-top: 8px;
+  overflow: hidden;
+}
+
+.threat-bar {
+  height: 100%;
+  width: 20%;
+  background: red;
+  transition: width 0.5s ease;
+}
+
+/* ================= RADAR ================= */
+.radar {
+  margin: 20px auto 0 auto;
+  width: 120px;
+  height: 120px;
+  border-radius: 50%;
+  border: 2px solid red;
+  position: relative;
+  box-shadow: 0 0 15px red;
+  z-index: 2;
+}
+
+/* sweep line */
+.radar::before {
+  content: "";
+  position: absolute;
+  width: 120px;
+  height: 120px;
+  border-radius: 50%;
+  border-top: 2px solid rgba(255,0,0,0.9);
+  border-right: 2px solid transparent;
+  border-bottom: 2px solid transparent;
+  border-left: 2px solid transparent;
+  animation: radarSweep 2s linear infinite;
+  z-index: 2;
+}
+
+/* pulse ring */
+.radar::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  border: 2px solid rgba(255,0,0,0.3);
+  animation: pulse 2s infinite;
+  z-index: 1;
+}
+
+@keyframes radarSweep {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+@keyframes pulse {
+  0% { transform: scale(1); opacity: 1; }
+  100% { transform: scale(1.8); opacity: 0; }
+}
+
+/* center dot */
+.blip {
+  position: absolute;
+  width: 8px;
+  height: 8px;
+  background: red;
+  border-radius: 50%;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  box-shadow: 0 0 10px red;
+  z-index: 3;
+}
+
+/* ================= MAP ================= */
+.map-grid {
+  height: 150px;
+  background-image: linear-gradient(rgba(0,255,255,0.1) 1px, transparent 1px),
+                    linear-gradient(90deg, rgba(0,255,255,0.1) 1px, transparent 1px);
+  background-size: 30px 30px;
+}
+
+.map-coords {
+  position: absolute;
+  bottom: 10px;
+  right: 15px;
+  font-size: 11px;
+  color: #5ef2ff;
+  opacity: 0.6;
+}
+
+/* ================= ALERT MODE ================= */
+body.alert-mode {
+  background: radial-gradient(circle at center, #120000 0%, #000 70%);
+}
+/* Radar ping expanding ring */
+.radar-ping {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  border: 2px solid rgba(255,0,0,0.4);
+  animation: radarPing 2s infinite;
+  pointer-events: none;
+}
+
+@keyframes radarPing {
+  0% { transform: scale(1); opacity: 1; }
+  100% { transform: scale(2); opacity: 0; }
+}
+
+/* Random moving blip glow */
+.blip {
+  position: absolute;
+  width: 8px;
+  height: 8px;
+  background: red;
+  border-radius: 50%;
+  box-shadow: 0 0 10px red, 0 0 20px red;
+  transition: all 0.8s ease;
+}

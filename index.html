@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>NIGHT CLAW Dashboard</title>
+  <link rel="stylesheet" href="styles.css"/>
+</head>
+
+<body class="alert-mode">
+
+  <!-- BOOT SCREEN -->
+  <div id="boot-screen">
+    <div class="boot-text">
+      <h2>Initializing NIGHT CLAW...</h2>
+      <p>Loading stealth modules</p>
+      <p>Activating surveillance core</p>
+      <p>System online</p>
+    </div>
+  </div>
+
+  <div class="container">
+
+    <!-- SIDEBAR -->
+    <div class="sidebar">
+      <h3>AI MODULES</h3>
+      <ul class="modules">
+        <li><span class="dot online"></span> Surveillance Core</li>
+        <li><span class="dot online"></span> Signal Analysis</li>
+        <li><span class="dot warning"></span> Threat Prediction</li>
+        <li><span class="dot offline"></span> Drone Link</li>
+      </ul>
+
+      <h3>COMMAND</h3>
+      <button class="cmd-btn" onclick="runScan()" aria-label="Run Scan Command">SCAN</button>
+      <button class="cmd-btn" onclick="lockTarget()" aria-label="Lock Target Command">LOCK</button>
+      <button class="cmd-btn" onclick="traceSignal()" aria-label="Trace Signal Command">TRACE</button>
+
+      <h3>AI STATUS</h3>
+      <div class="ai-log" id="aiLog"></div>
+    </div>
+
+    <!-- HEADER -->
+    <header>
+      <div class="logo">
+        <img src="assets/logo.png" alt="Night Claw Logo" class="logo-img">
+        <h1>NIGHT CLAW</h1>
+      </div>
+      <span class="status">WATCHING</span>
+    </header>
+
+    <!-- GRID -->
+    <div class="grid">
+
+      <div class="card wide drone-feed">
+        <h2>Drone Surveillance Feed</h2>
+        <div class="camera"></div>
+      </div>
+
+      <div class="card">
+        <h2>System Status</h2>
+        <p>Stealth monitoring active</p>
+      </div>
+
+      <div class="card">
+        <h2>Threat Level</h2>
+        <p class="alert">LOW</p>
+        <div class="threat-meter">
+          <div class="threat-bar" id="threatBar"></div>
+        </div>
+      </div>
+
+      <div class="card wide">
+        <h2>Detection Feed</h2>
+        <ul class="feed">
+          <li>Background surveillance active</li>
+          <li>Signal sweep complete</li>
+          <li>Monitoring silent channels</li>
+          <li>Scanning environment...</li>
+          <li>No anomaly detected</li>
+        </ul>
+      </div>
+
+      <div class="card wide">
+        <h2>Signal Activity</h2>
+        <div class="bar"></div>
+
+        <div class="radar">
+  <div class="blip"></div>
+  <div class="radar-ping"></div>
+</div>
+
+<audio id="radarBeep" src="https://assets.mixkit.co/active_storage/sfx/2208/2208-preview.mp3"></audio>
+
+        <div class="signal-graph">
+          <div class="signal-data">
+            <span>FREQ: <b id="freq">3.21</b> GHz</span>
+            <span>NOISE: <b id="noise">12</b>%</span>
+            <span>PING: <b id="ping">4</b> ms</span>
+            <span>UPLINK: <b id="uplink">STABLE</b></span>
+          </div>
+          <div class="wave"></div>
+        </div>
+      </div>
+
+      <div class="card wide map">
+        <h2>Tactical Map</h2>
+        <div class="map-grid">
+          <div class="map-blip"></div>
+        </div>
+        <div class="map-coords">
+          LAT: -6.21 | LON: 106.85 | SECTOR: A3
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- SOUND -->
+  <audio id="clickSound" src="https://assets.mixkit.co/active_storage/sfx/2571/2571-preview.mp3"></audio>
+  <audio id="dataSound" src="https://assets.mixkit.co/active_storage/sfx/2572/2572-preview.mp3"></audio>
+
+  <!-- JAVASCRIPT -->
+  <script>
+    function playClick() {
+      const sound = document.getElementById("clickSound");
+      if(sound){
+        sound.currentTime = 0;
+        sound.play();
+      }
+    }
+
+    function runScan() {
+  playClick();
+  addFeed("Running deep environment scan...", "scan");
+}
+
+function lockTarget() {
+  playClick();
+  addFeed("Target locked. Tracking engaged.", "lock");
+  setThreatLevel("HIGH");
+}
+
+function traceSignal() {
+  playClick();
+  addFeed("Tracing signal origin...", "trace");
+}
+
+    function addFeed(text, type="system") {
+  const feed = document.querySelector(".feed");
+  const li = document.createElement("li");
+
+  const time = new Date().toLocaleTimeString();
+  li.innerHTML = `<span style="opacity:0.5">[${time}]</span> ${text}`;
+  li.classList.add(type);
+
+  feed.prepend(li);
+
+  // Sound kecil tiap data masuk
+  const dataSound = document.getElementById("dataSound");
+  if(dataSound) {
+    dataSound.currentTime = 0;
+    dataSound.play();
+  }
+
+  if (feed.children.length > 6) {
+    feed.removeChild(feed.lastChild);
+  }
+}
+
+    function setThreatLevel(level) {
+      const bar = document.getElementById("threatBar");
+      const label = document.querySelector(".alert");
+
+      if(level === "LOW") bar.style.width = "20%";
+      if(level === "MEDIUM") bar.style.width = "55%";
+      if(level === "HIGH") bar.style.width = "90%";
+
+      label.textContent = level;
+    }
+
+    document.addEventListener("keydown", (e) => {
+      const tag = document.activeElement.tagName.toLowerCase();
+      if(tag === "input" || tag === "textarea") return;
+
+      if (e.key.toLowerCase() === "s") runScan();
+      if (e.key.toLowerCase() === "l") lockTarget();
+      if (e.key.toLowerCase() === "t") traceSignal();
+    });
+
+    setInterval(() => {
+      document.getElementById("freq").textContent = (3 + Math.random()).toFixed(2);
+      document.getElementById("noise").textContent = Math.floor(Math.random() * 20);
+      document.getElementById("ping").textContent = Math.floor(Math.random() * 10) + 1;
+
+      const uplinks = ["STABLE", "BOOSTING", "SYNCING"];
+      document.getElementById("uplink").textContent =
+        uplinks[Math.floor(Math.random()*uplinks.length)];
+    }, 1000);
+
+    setInterval(() => {
+  const msgs = [
+    ["Neural net learning...", "system"],
+    ["Recalculating threat vectors", "system"],
+    ["Updating surveillance model", "system"],
+    ["Signal anomaly check complete", "trace"],
+    ["Background scan running", "scan"]
+  ];
+
+  const pick = msgs[Math.floor(Math.random()*msgs.length)];
+  addFeed(pick[0], pick[1]);
+}, 7000);
+
+    setInterval(() => {
+      const log = document.getElementById("aiLog");
+      if(!log) return;
+      const p = document.createElement("p");
+      p.textContent = aiMessages[Math.floor(Math.random()*aiMessages.length)];
+      log.prepend(p);
+      if(log.children.length > 5) log.removeChild(log.lastChild);
+    }, 2000);
+
+    setInterval(() => {
+      const levels = ["LOW", "MEDIUM", "HIGH"];
+      const level = levels[Math.floor(Math.random()*levels.length)];
+      setThreatLevel(level);
+
+      const label = document.querySelector(".alert");
+      if(level === "LOW") label.style.color = "#ff4d6d";
+      if(level === "MEDIUM") label.style.color = "orange";
+      if(level === "HIGH") label.style.color = "red";
+    }, 5000);
+
+    setTimeout(() => {
+      const boot = document.getElementById("boot-screen");
+      if(boot) boot.style.display = "none";
+    }, 4000);
+    // 🔴 RADAR BLIP RANDOM MOVE
+setInterval(() => {
+  const blip = document.querySelector(".blip");
+  if(!blip) return;
+
+  const angle = Math.random() * Math.PI * 2;
+  const radius = Math.random() * 40;
+
+  const x = Math.cos(angle) * radius;
+  const y = Math.sin(angle) * radius;
+
+  blip.style.transform = `translate(calc(-50% + ${x}px), calc(-50% + ${y}px))`;
+}, 1500);
+
+// 🔊 RADAR BEEP SOUND
+setInterval(() => {
+  const sound = document.getElementById("radarBeep");
+  if(sound) {
+    sound.currentTime = 0;
+    sound.play();
+  }
+}, 2000);
+if(level === "HIGH"){
+  document.body.classList.add("alert-mode");
+} else {
+  document.body.classList.remove("alert-mode");
+}
+  </script>
+
+</body>
+</html>
